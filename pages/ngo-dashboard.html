@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RePlate | Recipient Dashboard</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Sora', sans-serif;
+            background: #F5F1E8;
+            color: #24372B;
+        }
+
+        header {
+            background: #24372B;
+            color: white;
+            padding: 22px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            font-size: 22px;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 17px;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .logout {
+            background: #F5F1E8;
+            color: #24372B;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 45px auto;
+            padding: 0 22px;
+        }
+
+        .welcome {
+            margin-bottom: 30px;
+        }
+
+        .welcome h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #6B756B;
+        }
+
+        .section-heading {
+            margin-bottom: 20px;
+        }
+
+        #foodList {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 22px;
+        }
+
+        .food-card {
+            background: white;
+            padding: 23px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.04);
+        }
+
+        .food-card h3 {
+            margin-bottom: 12px;
+            font-size: 19px;
+        }
+
+        .food-card p {
+            color: #667267;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 7px;
+            overflow-wrap: anywhere;
+        }
+
+        .category {
+            display: inline-block;
+            background: #E8F0E6;
+            color: #426B49;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-bottom: 14px;
+        }
+
+        .request-area {
+            margin-top: 18px;
+            border-top: 1px solid #E8E8E0;
+            padding-top: 16px;
+        }
+
+        .request-area label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .request-area input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #D8DED5;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .request-button {
+            width: 100%;
+            background: #426B49;
+            color: white;
+            font-weight: 600;
+        }
+
+        .request-button:hover {
+            background: #24372B;
+        }
+
+        .request-result {
+            margin-top: 12px;
+            font-size: 13px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .success {
+            color: #287A42 !important;
+        }
+
+        .error {
+            color: #B42318 !important;
+        }
+
+        .message {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            color: #667267;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        @media(max-width: 600px) {
+            .welcome h1 {
+                font-size: 24px;
+            }
+
+            header h2 {
+                font-size: 18px;
+            }
+        }
+        .food-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .food-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 26px rgba(46, 61, 48, 0.1);
+        }
+        button {
+            transition: transform 0.12s ease, opacity 0.15s ease;
+        }
+        button:active {
+            transform: scale(0.97);
+        }
+        .ngo-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+        .ngo-stat-card {
+            background: #fff;
+            border: 1px solid #e4e9e4;
+            border-radius: 14px;
+            padding: 16px;
+        }
+        .ngo-stat-card p {
+            margin: 0;
+            font-size: 12px;
+            color: #6b7c6d;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .ngo-stat-card h3 {
+            margin: 6px 0 0;
+            font-size: 24px;
+            color: #2e3d30;
+        }
+        .ngo-toolbar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .ngo-toolbar input, .ngo-toolbar select {
+            padding: 10px 14px;
+            border: 1px solid #d5ddd6;
+            border-radius: 10px;
+            font-size: 14px;
+            background: #fff;
+        }
+        .ngo-toolbar input { flex: 1; min-width: 200px; }
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(25, 35, 27, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 16px;
+        }
+        .modal-backdrop.open {
+            display: flex;
+            animation: fadeIn 0.18s ease;
+        }
+        .modal-box {
+            background: #fff;
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.16);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .filter-pill {
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid #d5ddd6;
+            background: #fff;
+            color: #3d4a3e;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .filter-pill.active {
+            background: #527657;
+            color: #fff;
+            border-color: #527657;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2>RePlate</h2>
+        <button class="logout" id="logoutButton">Logout</button>
+    </header>
+
+    <main>
+        <section class="welcome">
+            <h1>Welcome to RePlate 👋</h1>
+            <p>Discover surplus food available from nearby restaurants.</p>
+        </section>
+
+        <h2 class="section-heading">Available Food</h2>
+
+        <div class="ngo-stats">
+            <div class="ngo-stat-card">
+                <p>Available Donations</p>
+                <h3 id="statAvailable">0</h3>
+            </div>
+            <div class="ngo-stat-card">
+                <p>Active Requests</p>
+                <h3 id="statActiveReq">0</h3>
+            </div>
+            <div class="ngo-stat-card">
+                <p>Collected</p>
+                <h3 id="statCollected">0</h3>
+            </div>
+        </div>
+
+        <div class="ngo-toolbar">
+            <input type="text" id="searchInput" placeholder="Search food name or description..." oninput="renderAvailableFood()">
+            <select id="categoryFilter" onchange="renderAvailableFood()">
+                <option value="all">All Categories</option>
+                <option value="Cooked Meals">Cooked Meals</option>
+                <option value="Bakery">Bakery</option>
+                <option value="Produce">Produce</option>
+                <option value="Packaged">Packaged</option>
+                <option value="Beverages">Beverages</option>
+            </select>
+        </div>
+
+        <div id="message" class="message">Loading available food...</div>
+        <div id="foodList"></div>
+
+        <section style="margin-top:42px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+                <h2 style="font-size:20px;margin:0;color:#2e3d30;">My Food Requests</h2>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="button" class="filter-pill active" onclick="filterNgoRequests('all', this)">All</button>
+                    <button type="button" class="filter-pill" onclick="filterNgoRequests('pending', this)">Pending</button>
+                    <button type="button" class="filter-pill" onclick="filterNgoRequests('accepted', this)">Accepted</button>
+                    <button type="button" class="filter-pill" onclick="filterNgoRequests('collected', this)">Collected</button>
+                </div>
+            </div>
+            <div id="requestsMessage" class="message" style="display:block;">Loading your requests...</div>
+            <div id="myRequestsList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;"></div>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase.js"></script>
+
+    <script>
+        const client = window.supabaseClient;
+
+        const foodList = document.getElementById("foodList");
+        const message = document.getElementById("message");
+
+        let currentUser = null;
+        let availableFoods = [];
+        let ngoRequests = [];
+        let ngoRequestFilter = "all";
+
+        function safeText(value) {
+            return String(value ?? "").replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[char]);
+        }
+
+        async function loadDashboard() {
+            try {
+                const { data: sessionData, error: sessionError } =
+                    await client.auth.getSession();
+
+                if (sessionError) throw sessionError;
+
+                currentUser = sessionData.session?.user;
+
+                if (!currentUser) {
+                    window.location.href = "../login.html";
+                    return;
+                }
+
+                const { data: profile, error: profileError } = await client
+                    .from("profiles")
+                    .select("data")
+                    .eq("id", currentUser.id)
+                    .maybeSingle();
+
+                if (profileError) throw profileError;
+
+                if (!profile || profile.data?.role !== "ngo") {
+                    await client.auth.signOut();
+                    window.location.href = "../login.html";
+                    return;
+                }
+
+                await loadAvailableFood();
+
+            } catch (error) {
+                message.style.display = "block";
+                message.textContent =
+                    "Unable to load dashboard: " + error.message;
+            }
+        }
+
+        async function loadAvailableFood() {
+            message.style.display = "block";
+            message.textContent = "Loading available food...";
+
+            const now = new Date().toISOString();
+
+            const { data, error } = await client
+                .from("food_listings")
+                .select("*")
+                .eq("status", "available")
+                .gt("pickup_deadline", now)
+                .order("created_at", { ascending: false });
+
+            if (error) throw error;
+
+            availableFoods = data || [];
+            document.getElementById("statAvailable").textContent = availableFoods.length;
+            renderAvailableFood();
+        }
+
+        function renderAvailableFood() {
+            const query = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
+            const category = document.getElementById("categoryFilter")?.value || "all";
+
+            const data = availableFoods.filter(food => {
+                const matchesCategory = category === "all" || food.category === category;
+                const matchesQuery = !query ||
+                    (food.food_name || "").toLowerCase().includes(query) ||
+                    (food.description || "").toLowerCase().includes(query);
+                return matchesCategory && matchesQuery;
+            });
+
+            foodList.innerHTML = "";
+
+            if (data.length === 0) {
+                message.style.display = "block";
+                message.textContent =
+                    "No food listings match your current filter. Please check again later.";
+                return;
+            }
+
+            message.style.display = "none";
+
+            data.forEach(food => {
+                const card = document.createElement("article");
+                card.className = "food-card";
+
+                card.innerHTML = `
+                    <span class="category">${safeText(food.category)}</span>
+
+                    <h3>${safeText(food.food_name)}</h3>
+
+                    <p>${safeText(food.description || "No description provided.")}</p>
+
+                    <p>
+                        <strong>Listed quantity:</strong>
+                        ${safeText(food.quantity)} ${safeText(food.unit)}
+                    </p>
+
+                    <p>
+                        <strong>Pickup deadline:</strong>
+                        ${safeText(new Date(food.pickup_deadline).toLocaleString())}
+                    </p>
+
+                    <p>
+                        <strong>Storage:</strong>
+                        ${safeText(food.storage_details || "Not specified")}
+                    </p>
+
+                    <div class="request-area">
+                        <label for="quantity-${safeText(food.id)}">
+                            How much do you need?
+                        </label>
+
+                        <input
+                            type="number"
+                            id="quantity-${safeText(food.id)}"
+                            min="0.001"
+                            max="${safeText(food.quantity)}"
+                            step="any"
+                            placeholder="Enter quantity"
+                        >
+
+                        <button
+                            class="request-button"
+                            data-food-id="${safeText(food.id)}"
+                        >
+                            Request Food
+                        </button>
+
+                        <p
+                            class="request-result"
+                            id="result-${safeText(food.id)}"
+                        ></p>
+                    </div>
+                `;
+
+                foodList.appendChild(card);
+            });
+        }
+
+        // Handle food requests
+        foodList.addEventListener("click", async (event) => {
+            const button = event.target.closest(".request-button");
+
+            if (!button) return;
+
+            const foodId = button.dataset.foodId;
+
+            const quantityInput =
+                document.getElementById("quantity-" + foodId);
+
+            const result =
+                document.getElementById("result-" + foodId);
+
+            const quantity = Number(quantityInput.value);
+
+            if (!Number.isFinite(quantity) || quantity <= 0) {
+                result.textContent = "Please enter a valid quantity.";
+                result.className = "request-result error";
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = "Submitting...";
+            result.textContent = "";
+
+            try {
+                const { data, error } = await client.rpc(
+                    "request_food",
+                    {
+                        p_food_listing_id: foodId,
+                        p_requested_quantity: quantity
+                    }
+                );
+
+                if (error) throw error;
+
+                result.textContent =
+                    "Food request submitted successfully! Your request ID: " + data;
+
+                result.className = "request-result success";
+                quantityInput.disabled = true;
+                button.textContent = "Request Submitted";
+                await loadMyRequests();
+
+            } catch (error) {
+                result.textContent = error.message;
+                result.className = "request-result error";
+
+                button.disabled = false;
+                button.textContent = "Request Food";
+            }
+        });
+
+        async function loadMyRequests() {
+            const reqMsg = document.getElementById("requestsMessage");
+            const reqList = document.getElementById("myRequestsList");
+            if (!currentUser) return;
+
+            const { data, error } = await client
+                .from("food_requests")
+                .select("id, requested_quantity, status, created_at, food_listings(food_name, unit, pickup_deadline)")
+                .eq("ngo_id", currentUser.id)
+                .order("created_at", { ascending: false });
+
+            if (error) {
+                reqMsg.style.display = "block";
+                reqMsg.textContent = "Could not load your requests: " + error.message;
+                return;
+            }
+
+            ngoRequests = data || [];
+            document.getElementById("statActiveReq").textContent =
+                ngoRequests.filter(r => r.status === "pending" || r.status === "accepted").length;
+            document.getElementById("statCollected").textContent =
+                ngoRequests.filter(r => r.status === "collected").length;
+
+            renderNgoRequests();
+        }
+
+        window.filterNgoRequests = function(status, btn) {
+            ngoRequestFilter = status;
+            if (btn) {
+                document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+                btn.classList.add("active");
+            }
+            renderNgoRequests();
+        };
+
+        function renderNgoRequests() {
+            const reqMsg = document.getElementById("requestsMessage");
+            const reqList = document.getElementById("myRequestsList");
+
+            const filtered = ngoRequestFilter === "all"
+                ? ngoRequests
+                : ngoRequests.filter(r => r.status === ngoRequestFilter);
+
+            if (filtered.length === 0) {
+                reqMsg.style.display = "block";
+                reqMsg.textContent = "No requests match this filter.";
+                reqList.innerHTML = "";
+                return;
+            }
+
+            reqMsg.style.display = "none";
+            reqList.innerHTML = filtered.map(req => {
+                const food = req.food_listings || {};
+                return `
+                    <article class="food-card" style="padding:18px;">
+                        <span class="category">${safeText(req.status)}</span>
+                        <h3 style="margin-top:8px;">${safeText(food.food_name || "Food Listing")}</h3>
+                        <p class="detail"><strong>Requested:</strong> ${safeText(req.requested_quantity)} ${safeText(food.unit || "")}</p>
+                        <p class="detail"><strong>Pickup By:</strong> ${food.pickup_deadline ? safeText(new Date(food.pickup_deadline).toLocaleString()) : "N/A"}</p>
+                        <p class="detail"><strong>Requested On:</strong> ${safeText(new Date(req.created_at).toLocaleString())}</p>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        // Logout
+        document.getElementById("logoutButton").addEventListener("click", async () => {
+            await client.auth.signOut();
+            window.location.href = "../login.html";
+        });
+
+        loadDashboard().then(() => loadMyRequests());
+    </script>
+
+</body>
+
+</html>

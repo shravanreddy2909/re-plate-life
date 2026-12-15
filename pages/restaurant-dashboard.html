@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RePlate | Restaurant Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Sora:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #F5F1E8;
+            color: #26352B;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        aside {
+            width: 245px;
+            background: #24372B;
+            color: white;
+            padding: 30px 20px;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-family: 'Sora', sans-serif;
+            font-size: 25px;
+            font-weight: 700;
+            margin-bottom: 45px;
+        }
+
+        .logo span {
+            color: #A7C5A5;
+        }
+
+        .nav-label {
+            color: #AAB9AC;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            margin: 25px 10px 12px;
+        }
+
+        .nav-item {
+            padding: 13px 14px;
+            border-radius: 9px;
+            margin-bottom: 8px;
+            color: #D8E2D9;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            background: #526D56;
+            color: white;
+        }
+
+        .main {
+            flex: 1;
+            padding: 35px;
+            min-width: 0;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        h1,
+        h2 {
+            font-family: 'Sora', sans-serif;
+        }
+
+        h1 {
+            font-size: 27px;
+        }
+
+        .subtitle {
+            color: #7B897D;
+            margin-top: 7px;
+        }
+
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: 12px 19px;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: inherit;
+        }
+
+        button:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .primary {
+            background: #527657;
+            color: white;
+        }
+
+        .primary:hover {
+            background: #3D6043;
+        }
+
+        .logout {
+            background: #E7E4DA;
+            color: #354638;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 17px;
+            margin-bottom: 30px;
+        }
+
+        .stat,
+        .panel {
+            background: white;
+            border: 1px solid #E9E6DD;
+            border-radius: 14px;
+            padding: 22px;
+        }
+
+        .stat p {
+            color: #788579;
+            font-size: 13px;
+        }
+
+        .stat h2 {
+            font-size: 30px;
+            margin-top: 12px;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: minmax(280px, 0.85fr) minmax(350px, 1.4fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .panel h2 {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #DEDCD2;
+            border-radius: 8px;
+            background: #FCFBF8;
+            font-family: inherit;
+            font-size: 14px;
+            margin-bottom: 16px;
+            color: #26352B;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 75px;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: 2px solid #A7C5A5;
+            border-color: #527657;
+        }
+
+        .form-message {
+            font-size: 13px;
+            margin-top: 12px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            min-width: 570px;
+        }
+
+        th,
+        td {
+            padding: 14px 10px;
+            text-align: left;
+            border-bottom: 1px solid #EEECE5;
+        }
+
+        th {
+            color: #778478;
+            font-weight: 600;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: #F0EEE6;
+            font-size: 11px;
+        }
+
+        #pageMessage {
+            margin-bottom: 20px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        @media(max-width: 1000px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 650px) {
+            aside {
+                width: 75px;
+                padding: 20px 8px;
+            }
+
+            .logo {
+                font-size: 17px;
+            }
+
+            .nav-item {
+                font-size: 11px;
+                padding: 12px 5px;
+                text-align: center;
+            }
+
+            .nav-label {
+                font-size: 9px;
+                margin-left: 2px;
+            }
+
+            .main {
+                padding: 20px 12px;
+            }
+
+            h1 {
+                font-size: 21px;
+            }
+
+            .stats {
+                gap: 9px;
+            }
+
+            .stat {
+                padding: 15px;
+            }
+
+            .stat h2 {
+                font-size: 24px;
+            }
+        }
+        .card, .panel {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card:hover, .panel:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(46, 61, 48, 0.08);
+        }
+        button {
+            transition: transform 0.12s ease, opacity 0.15s ease;
+        }
+        button:active {
+            transform: scale(0.97);
+        }
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(25, 35, 27, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 16px;
+        }
+        .modal-backdrop.open {
+            display: flex;
+            animation: fadeIn 0.18s ease;
+        }
+        .modal-box {
+            background: #fff;
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 460px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.16);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .filter-pill {
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid #d5ddd6;
+            background: #fff;
+            color: #3d4a3e;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .filter-pill.active {
+            background: #527657;
+            color: #fff;
+            border-color: #527657;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="layout">
+
+        <aside>
+            <div class="logo">Re<span>Plate</span></div>
+
+            <div class="nav-label">WORKSPACE</div>
+            <div class="nav-item active" onclick="setActiveNav(this, 'overviewSection')">Overview</div>
+            <div class="nav-item" onclick="setActiveNav(this, 'listingsSection')">Food Listings</div>
+            <div class="nav-item" onclick="setActiveNav(this, 'ngoRequestsSection')">NGO Requests</div>
+            <div class="nav-item" onclick="setActiveNav(this, 'ngoRequestsSection'); filterRequests('collected')">Collections</div>
+
+            <div class="nav-label">ACCOUNT</div>
+            <div class="nav-item" onclick="openProfileModal()">My Organization</div>
+        </aside>
+
+        <main class="main">
+
+            <header>
+                <div>
+                    <h1>Restaurant Dashboard</h1>
+                    <p class="subtitle" id="welcomeText">Welcome to RePlate.</p>
+                </div>
+                <button class="logout" id="logoutButton">Sign out</button>
+            </header>
+
+            <div id="pageMessage"></div>
+
+            <section class="stats">
+                <div class="stat">
+                    <p>Total Listings</p>
+                    <h2 id="totalCount">0</h2>
+                </div>
+                <div class="stat">
+                    <p>Available Food</p>
+                    <h2 id="availableCount">0</h2>
+                </div>
+                <div class="stat">
+                    <p>Requested</p>
+                    <h2 id="requestedCount">0</h2>
+                </div>
+                <div class="stat">
+                    <p>Collected</p>
+                    <h2 id="collectedCount">0</h2>
+                </div>
+            </section>
+
+            <section class="content-grid">
+
+                <div class="panel">
+                    <h2>Add Surplus Food</h2>
+
+                    <form id="foodForm">
+
+                        <label for="foodName">Food name *</label>
+                        <input id="foodName" required placeholder="e.g. Vegetable Rice">
+
+                        <label for="category">Food category *</label>
+                        <select id="category" required>
+                            <option value="">Select category</option>
+                            <option>Cooked Meals</option>
+                            <option>Rice and Grains</option>
+                            <option>Vegetables</option>
+                            <option>Fruits</option>
+                            <option>Bakery</option>
+                            <option>Dairy</option>
+                            <option>Other</option>
+                        </select>
+
+                        <label for="description">Description</label>
+                        <textarea id="description" placeholder="Describe the surplus food"></textarea>
+
+                        <label for="quantity">Quantity *</label>
+                        <input id="quantity" type="number" min="0.01" step="any" required placeholder="e.g. 10">
+
+                        <label for="unit">Unit *</label>
+                        <select id="unit" required>
+                            <option value="">Select unit</option>
+                            <option value="kg">Kilograms</option>
+                            <option value="meals">Meals</option>
+                            <option value="packets">Packets</option>
+                            <option value="litres">Litres</option>
+                        </select>
+
+                        <label for="preparedAt">Prepared at *</label>
+                        <input id="preparedAt" type="datetime-local" required>
+
+                        <label for="pickupDeadline">Pickup deadline *</label>
+                        <input id="pickupDeadline" type="datetime-local" required>
+
+                        <label for="storageDetails">Storage details *</label>
+                        <textarea id="storageDetails" required
+                            placeholder="e.g. Refrigerated, sealed containers"></textarea>
+
+                        <label for="foodPhoto">Food photo *</label>
+                        <input type="file" id="foodPhoto" accept="image/jpeg,image/png,image/webp" required>
+
+                        <p style="font-size:12px;color:#788579;margin-top:-10px;margin-bottom:16px;">
+                            Upload a clear food photo. JPG, PNG or WEBP, maximum 5 MB.
+                        </p>
+
+                        <label style="display:flex;align-items:flex-start;gap:10px;font-size:13px;color:#3d4a3e;margin-bottom:16px;cursor:pointer;">
+                            <input type="checkbox" id="donationConfirm" required style="width:auto;margin-top:3px;">
+                            <span>I confirm that this food is suitable for donation and that the handling information provided is accurate.</span>
+                        </label>
+
+                        <button class="primary" id="submitButton" type="submit" style="width:100%">
+                            Add Food Listing
+                        </button>
+
+                        <p class="form-message" id="formMessage"></p>
+
+                    </form>
+                </div>
+
+                <div class="panel" id="listingsSection">
+                    <h2>Your Food Listings</h2>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Food</th>
+                                    <th>Quantity</th>
+                                    <th>Status</th>
+                                    <th>Safety</th>
+                                </tr>
+                            </thead>
+                            <tbody id="listingTable">
+                                <tr>
+                                    <td colspan="4">Loading your listings...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card" id="ngoRequestsSection" style="margin-top:24px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+                        <h3 style="margin:0;">Incoming NGO Requests</h3>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <button type="button" class="filter-pill active" onclick="filterRequests('all', this)">All</button>
+                            <button type="button" class="filter-pill" onclick="filterRequests('pending', this)">Pending</button>
+                            <button type="button" class="filter-pill" onclick="filterRequests('accepted', this)">Accepted</button>
+                            <button type="button" class="filter-pill" onclick="filterRequests('collected', this)">Collected</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Food Item</th>
+                                    <th>Requested Qty</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="requestTable">
+                                <tr>
+                                    <td colspan="4">Loading incoming requests...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase.js"></script>
+
+    <script>
+        const client = window.supabaseClient;
+
+        let currentUser = null;
+
+        const pageMessage = document.getElementById("pageMessage");
+        const formMessage = document.getElementById("formMessage");
+
+        function showPageMessage(message, color = "#B45309") {
+            pageMessage.textContent = message;
+            pageMessage.style.color = color;
+        }
+
+        function safeText(value) {
+            return String(value ?? "").replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[char]);
+        }
+
+        async function initializeDashboard() {
+
+            if (!client) {
+                showPageMessage(
+                    "Supabase connection not found. Check your configuration.",
+                    "red"
+                );
+                return;
+            }
+
+            const { data: sessionData, error: sessionError } =
+                await client.auth.getSession();
+
+            if (sessionError || !sessionData.session) {
+                window.location.href = "../login.html";
+                return;
+            }
+
+            currentUser = sessionData.session.user;
+
+            const { data: profile, error: profileError } = await client
+                .from("profiles")
+                .select("data")
+                .eq("id", currentUser.id)
+                .maybeSingle();
+
+            if (profileError || !profile) {
+                showPageMessage(
+                    "Your organization profile could not be loaded.",
+                    "red"
+                );
+                return;
+            }
+
+            if (profile.data?.role !== "restaurant") {
+                showPageMessage(
+                    "This dashboard is only for restaurant accounts.",
+                    "red"
+                );
+                return;
+            }
+
+            document.getElementById("welcomeText").textContent =
+                "Welcome, " +
+                (profile.data.organization_name || "Restaurant") + ".";
+
+            await loadListings();
+            await loadRequests();
+        }
+
+        async function loadListings() {
+
+            const { data: listings, error } = await client
+                .from("food_listings")
+                .select("*")
+                .eq("restaurant_id", currentUser.id)
+                .order("created_at", { ascending: false });
+
+            if (error) {
+                document.getElementById("listingTable").innerHTML =
+                    '<tr><td colspan="4">Could not load listings. Check database permissions.</td></tr>';
+
+                showPageMessage(
+                    "Listing retrieval failed: " + error.message,
+                    "red"
+                );
+                return;
+            }
+
+            const items = listings || [];
+
+            document.getElementById("totalCount").textContent = items.length;
+
+            document.getElementById("availableCount").textContent =
+                items.filter(x => x.status === "available").length;
+
+            document.getElementById("requestedCount").textContent =
+                items.filter(x => x.status === "requested").length;
+
+            document.getElementById("collectedCount").textContent =
+                items.filter(x => x.status === "collected").length;
+
+            const table = document.getElementById("listingTable");
+
+            if (items.length === 0) {
+                table.innerHTML =
+                    '<tr><td colspan="4">You have not added any food listings yet.</td></tr>';
+                return;
+            }
+
+            table.innerHTML = items.map(item => `
+            <tr>
+                <td>${safeText(item.food_name)}</td>
+                <td>${safeText(item.quantity)} ${safeText(item.unit)}</td>
+                <td><span class="status">${safeText(item.status)}</span></td>
+                <td>
+                    ${safeText(new Date(item.pickup_deadline).toLocaleString())}
+                    ${item.status === "available" ? `
+                        <div style="margin-top:6px;display:flex;gap:6px;">
+                            <button type="button" onclick="openEditListing('${item.id}', '${safeText(item.food_name).replace(/'/g, "\\'")}', ${item.quantity})" style="padding:4px 8px;font-size:11px;border:1px solid #527657;background:#fff;color:#527657;border-radius:6px;cursor:pointer;">Edit</button>
+                            <button type="button" onclick="cancelListing('${item.id}')" style="padding:4px 8px;font-size:11px;border:none;background:#b91c1c;color:#fff;border-radius:6px;cursor:pointer;">Cancel</button>
+                        </div>
+                    ` : ""}
+                </td>
+            </tr>
+        `).join("");
+        }
+
+        document.getElementById("foodForm").addEventListener("submit", async (event) => {
+
+            event.preventDefault();
+
+            const button = document.getElementById("submitButton");
+            const photo = document.getElementById("foodPhoto").files[0];
+            const storageDetails =
+                document.getElementById("storageDetails").value.trim();
+
+            button.disabled = true;
+            button.textContent = "Uploading and saving...";
+            formMessage.textContent = "";
+
+            let uploadedPhotoPath = null;
+            let listingSaved = false;
+
+            try {
+
+                if (!currentUser) {
+                    throw new Error("Please log in again.");
+                }
+
+                if (!photo) {
+                    throw new Error("Please upload a food photo.");
+                }
+
+                if (!storageDetails) {
+                    throw new Error("Please enter storage details.");
+                }
+
+                const allowedTypes = [
+                    "image/jpeg",
+                    "image/png",
+                    "image/webp"
+                ];
+
+                if (!allowedTypes.includes(photo.type)) {
+                    throw new Error("Only JPG, PNG and WEBP photos are allowed.");
+                }
+
+                if (photo.size > 5 * 1024 * 1024) {
+                    throw new Error("Photo must be smaller than 5 MB.");
+                }
+
+                // Validate preparation and pickup date/time.
+                const preparedValue =
+                    document.getElementById("preparedAt").value;
+
+                const pickupValue =
+                    document.getElementById("pickupDeadline").value;
+
+                if (!preparedValue) {
+                    throw new Error("Please select when the food was prepared.");
+                }
+
+                if (!pickupValue) {
+                    throw new Error("Please select a pickup deadline.");
+                }
+
+                const preparedAt = new Date(preparedValue);
+                const pickupDeadline = new Date(pickupValue);
+                const now = new Date();
+
+                if (Number.isNaN(preparedAt.getTime())) {
+                    throw new Error("Preparation date/time could not be read. Please select it again.");
+                }
+
+                if (Number.isNaN(pickupDeadline.getTime())) {
+                    throw new Error("Pickup deadline could not be read. Please select it again.");
+                }
+
+                if (preparedAt.getTime() > now.getTime()) {
+                    throw new Error("Preparation time cannot be in the future.");
+                }
+
+                if (pickupDeadline.getTime() <= now.getTime()) {
+                    throw new Error("Pickup deadline must be later than the current time.");
+                }
+
+                if (pickupDeadline.getTime() <= preparedAt.getTime()) {
+                    throw new Error("Pickup deadline must be later than preparation time.");
+                }
+
+                const quantity =
+                    Number(document.getElementById("quantity").value);
+
+                if (!Number.isFinite(quantity) || quantity <= 0) {
+                    throw new Error("Enter a valid food quantity.");
+                }
+
+                // Generate the listing ID before inserting.
+                const listingId = crypto.randomUUID();
+
+                const extension = {
+                    "image/jpeg": "jpg",
+                    "image/png": "png",
+                    "image/webp": "webp"
+                }[photo.type];
+
+                const photoPath =
+                    currentUser.id + "/" +
+                    crypto.randomUUID() + "." + extension;
+
+                // Upload photo to private Supabase Storage.
+                const { error: uploadError } = await client.storage
+                    .from("food-photos")
+                    .upload(photoPath, photo, {
+                        contentType: photo.type,
+                        upsert: false
+                    });
+
+                if (uploadError) {
+                    throw new Error("Photo upload failed: " + uploadError.message);
+                }
+
+                uploadedPhotoPath = photoPath;
+
+                // Prepare database listing.
+                const listing = {
+                    id: listingId,
+                    restaurant_id: currentUser.id,
+                    food_name: document.getElementById("foodName").value.trim(),
+                    category: document.getElementById("category").value,
+                    description: document.getElementById("description").value.trim(),
+                    quantity: quantity,
+                    unit: document.getElementById("unit").value,
+                    prepared_at: preparedAt.toISOString(),
+                    pickup_deadline: pickupDeadline.toISOString(),
+                    storage_details: storageDetails,
+                    image_url: photoPath,
+                    safety_status: "approved",
+                    status: "available"
+                };
+
+                // Save listing.
+                const { error: insertError } = await client
+                    .from("food_listings")
+                    .insert(listing);
+
+                if (insertError) {
+                    throw new Error(
+                        "Could not save listing: " + insertError.message
+                    );
+                }
+
+                listingSaved = true;
+
+                // The photo now belongs to the saved listing.
+                // Do not remove it if the AI service fails.
+                uploadedPhotoPath = null;
+
+                formMessage.style.color = "#527657";
+                formMessage.textContent =
+                    "Food listing saved and is now available to recipients!";
+
+                document.getElementById("foodForm").reset();
+
+                await loadListings();
+                await loadRequests();
+
+            } catch (error) {
+
+                // Delete uploaded photo only if the listing was not saved.
+                if (uploadedPhotoPath && !listingSaved) {
+
+                    const { error: cleanupError } = await client.storage
+                        .from("food-photos")
+                        .remove([uploadedPhotoPath]);
+
+                    if (cleanupError) {
+                        console.error(
+                            "Could not remove unused photo:",
+                            cleanupError
+                        );
+                    }
+                }
+
+                formMessage.style.color = "red";
+                formMessage.textContent =
+                    error.message || "Something went wrong.";
+
+            } finally {
+
+                button.disabled = false;
+                button.textContent = "Add Food Listing";
+            }
+        });
+
+        document.getElementById("logoutButton").addEventListener("click", async () => {
+
+            const { error } = await client.auth.signOut();
+
+            if (error) {
+                showPageMessage("Sign out failed: " + error.message, "red");
+                return;
+            }
+
+            window.location.href = "../login.html";
+        });
+
+        initializeDashboard();
+
+        let allRequests = [];
+        let currentRequestFilter = "all";
+
+        window.setActiveNav = function(el, sectionId) {
+            document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+            el.classList.add("active");
+            const target = document.getElementById(sectionId);
+            if (target) target.scrollIntoView({ behavior: "smooth" });
+        };
+
+        window.openProfileModal = function() {
+            const modal = document.getElementById("profileModal");
+            if (modal) modal.classList.add("open");
+        };
+
+        window.closeModal = function(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.remove("open");
+        };
+
+        window.openEditListing = function(id, name, qty) {
+            document.getElementById("editListingId").value = id;
+            document.getElementById("editFoodName").value = name;
+            document.getElementById("editQuantity").value = qty;
+            document.getElementById("editListingModal").classList.add("open");
+        };
+
+        window.saveListingEdit = async function(event) {
+            event.preventDefault();
+            const id = document.getElementById("editListingId").value;
+            const foodName = document.getElementById("editFoodName").value.trim();
+            const quantity = Number(document.getElementById("editQuantity").value);
+
+            const { error } = await client
+                .from("food_listings")
+                .update({ food_name: foodName, quantity: quantity })
+                .eq("id", id)
+                .eq("restaurant_id", currentUser.id);
+
+            if (error) {
+                showPageMessage("Could not update listing: " + error.message, "red");
+                return;
+            }
+            closeModal("editListingModal");
+            showPageMessage("Listing updated successfully.", "#527657");
+            await loadListings();
+        };
+
+        window.cancelListing = async function(id) {
+            if (!confirm("Cancel this food listing? NGOs will no longer see it.")) return;
+            const { error } = await client
+                .from("food_listings")
+                .update({ status: "cancelled" })
+                .eq("id", id)
+                .eq("restaurant_id", currentUser.id);
+
+            if (error) {
+                showPageMessage("Could not cancel listing: " + error.message, "red");
+                return;
+            }
+            showPageMessage("Listing cancelled.", "#527657");
+            await loadListings();
+        };
+
+        window.filterRequests = function(status, btn) {
+            currentRequestFilter = status;
+            if (btn) {
+                document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+                btn.classList.add("active");
+            }
+            renderRequests();
+        };
+
+        async function loadRequests() {
+            const table = document.getElementById("requestTable");
+            if (!currentUser || !table) return;
+
+            const { data: requests, error } = await client
+                .from("food_requests")
+                .select("id, requested_quantity, status, created_at, food_listings!inner(id, food_name, unit, restaurant_id)")
+                .eq("food_listings.restaurant_id", currentUser.id)
+                .order("created_at", { ascending: false });
+
+            if (error) {
+                table.innerHTML = '<tr><td colspan="4">Could not load incoming requests: ' + safeText(error.message) + '</td></tr>';
+                return;
+            }
+
+            allRequests = requests || [];
+            renderRequests();
+        }
+
+        function renderRequests() {
+            const table = document.getElementById("requestTable");
+            const filtered = currentRequestFilter === "all"
+                ? allRequests
+                : allRequests.filter(r => r.status === currentRequestFilter);
+
+            if (filtered.length === 0) {
+                table.innerHTML = '<tr><td colspan="4">No requests match this filter.</td></tr>';
+                return;
+            }
+
+            table.innerHTML = filtered.map(req => {
+                const food = req.food_listings || {};
+                let actions = "";
+                if (req.status === "pending") {
+                    actions = `
+                        <button type="button" onclick="updateRequestStatus('${req.id}', 'accepted')" style="padding:5px 10px;border:none;border-radius:6px;background:#527657;color:#fff;cursor:pointer;margin-right:6px;">Accept</button>
+                        <button type="button" onclick="updateRequestStatus('${req.id}', 'rejected')" style="padding:5px 10px;border:none;border-radius:6px;background:#b91c1c;color:#fff;cursor:pointer;">Reject</button>
+                    `;
+                } else if (req.status === "accepted") {
+                    actions = `
+                        <button type="button" onclick="updateRequestStatus('${req.id}', 'collected', '${food.id || ""}')" style="padding:5px 10px;border:none;border-radius:6px;background:#2e3d30;color:#fff;cursor:pointer;">Mark Collected</button>
+                    `;
+                } else {
+                    actions = `<span style="color:#788579;font-size:12px;">Completed</span>`;
+                }
+
+                return `
+                    <tr>
+                        <td>${safeText(food.food_name || "Food Item")}</td>
+                        <td>${safeText(req.requested_quantity)} ${safeText(food.unit || "")}</td>
+                        <td><span class="status">${safeText(req.status)}</span></td>
+                        <td>${actions}</td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        window.updateRequestStatus = async function(requestId, newStatus, listingId) {
+            const { error } = await client
+                .from("food_requests")
+                .update({ status: newStatus })
+                .eq("id", requestId);
+
+            if (error) {
+                showPageMessage("Could not update request: " + error.message, "red");
+                return;
+            }
+
+            if (newStatus === "collected" && listingId) {
+                await client
+                    .from("food_listings")
+                    .update({ status: "collected" })
+                    .eq("id", listingId)
+                    .eq("restaurant_id", currentUser.id);
+            }
+
+            showPageMessage("Request marked as " + newStatus + ".", "#527657");
+            await loadRequests();
+            await loadListings();
+        };
+    </script>
+
+    <div id="editListingModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('editListingModal')">
+        <div class="modal-box">
+            <h3 style="margin-top:0;">Edit Food Listing</h3>
+            <form onsubmit="saveListingEdit(event)">
+                <input type="hidden" id="editListingId">
+                <label for="editFoodName">Food Name</label>
+                <input type="text" id="editFoodName" required>
+                <label for="editQuantity">Available Quantity</label>
+                <input type="number" id="editQuantity" min="1" step="any" required>
+                <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
+                    <button type="button" onclick="closeModal('editListingModal')" style="padding:8px 14px;border:1px solid #d5ddd6;background:#fff;border-radius:8px;cursor:pointer;">Cancel</button>
+                    <button type="submit" class="primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="profileModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('profileModal')">
+        <div class="modal-box">
+            <h3 style="margin-top:0;">My Organization</h3>
+            <p style="color:#526D56;font-size:14px;">Manage your restaurant account and surplus food donations from this dashboard.</p>
+            <div style="display:flex;justify-content:flex-end;margin-top:18px;">
+                <button type="button" onclick="closeModal('profileModal')" class="primary">Close</button>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

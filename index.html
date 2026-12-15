@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en" class="bg-[#F5F1E8]">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REPLATE | Food Rescue Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap');
+        @import url('https://api.fontshare.com/v2/css?f[]=syne@600,700,800&display=swap');
+
+        :root {
+            --ground: #F5F1E8;
+            --ground-alt: #EAE5D9;
+            --ink: #3D3D3D;
+            --ink-secondary: #7A8A7E;
+            --muted: #8C8C8C;
+            --coral: #E8956B;
+            --sage: #6B8E6F;
+            --yellow: #F4D87F;
+            --hairline: rgba(61, 61, 61, 0.08);
+        }
+
+        body {
+            color: var(--ink);
+            font-family: 'Sora', sans-serif;
+            background-color: var(--ground);
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .font-syne {
+            font-family: 'Syne', sans-serif;
+        }
+
+        .tracking-label {
+            letter-spacing: 0.15em;
+        }
+
+        /* Portal Hero Mechanics */
+        #hero-stage {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow: hidden;
+            isolation: isolate;
+        }
+
+        .portal-panel {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            width: 52%;
+            background: var(--ground);
+            z-index: 20;
+            transition: transform 0.1s linear;
+        }
+
+        .panel-left {
+            left: 0;
+        }
+
+        .panel-right {
+            right: 0;
+        }
+
+        .wordmark-span {
+            display: inline-block;
+            transition: transform 0.1s linear, letter-spacing 0.1s linear;
+        }
+
+        .duotone-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(45deg, var(--sage), var(--coral));
+            mix-blend-mode: overlay;
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0;
+        }
+
+        /* Card Deck Mechanics */
+        .card-stack {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            height: 440px;
+            margin: 0 auto;
+            perspective: 1000px;
+        }
+
+        .deck-card {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--ground);
+            border: 1px solid var(--sage);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(61, 61, 61, 0.08);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            touch-action: pan-y;
+        }
+
+        .deck-card:active {
+            cursor: grabbing;
+        }
+
+        /* Custom Strokes */
+        .text-outline {
+            -webkit-text-stroke: 1px var(--sage);
+            color: transparent;
+        }
+
+        .reveal-element {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        .reveal-element.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="min-h-screen relative flex flex-col">
+
+        <!-- 1. STICKY NAVIGATION -->
+        <nav id="main-nav"
+            class="fixed top-0 left-0 w-full h-[58px] z-[100] border-b border-[rgba(237,231,220,0.13)] bg-[#F5F1E8]/85 backdrop-blur-[14px] flex items-center px-6 md:px-12 justify-between">
+            <div class="flex items-center gap-12">
+                <a href="#" id="nav-logo" class="font-syne font-extrabold text-[15px] tracking-tight uppercase">
+                    REPLATE<span class="text-[#E8956B]">.</span>
+                </a>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#mission" id="nav-link-mission"
+                        class="text-[10.5px] uppercase tracking-label font-semibold hover:text-[#E8956B] transition-colors">Mission</a>
+                    <a href="#inventory" id="nav-link-inventory"
+                        class="text-[10.5px] uppercase tracking-label font-semibold hover:text-[#E8956B] transition-colors">Inventory</a>
+                    <a href="#roster" id="nav-link-roster"
+                        class="text-[10.5px] uppercase tracking-label font-semibold hover:text-[#E8956B] transition-colors">Partners</a>
+                </div>
+            </div>
+            <button onclick="window.location.href='register.html'"
+                class="border border-[#6B8E6F] text-[#6B8E6F] px-5 py-2 rounded-full text-[10.5px] uppercase tracking-label font-semibold hover:bg-[#6B8E6F] hover:text-[#F5F1E8] transition-all cursor-pointer">
+                Join App
+            </button>
+        </nav>
+
+        <!-- 2. PORTAL HERO -->
+        <section id="hero-portal" class="relative h-[250vh] w-full">
+            <div id="hero-stage">
+                <!-- Back Layer: Image -->
+                <div class="absolute inset-0 z-0">
+                    <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=85&w=2000"
+                        id="hero-img" class="w-full h-full object-cover scale-110 opacity-70"
+                        alt="Artisanal food layout">
+                    <div class="duotone-overlay" id="hero-overlay"></div>
+                    <div
+                        class="absolute inset-0 bg-radial-[circle_at_center,transparent_40%,rgba(245,241,232,0.3)_100%] pointer-events-none">
+                    </div>
+                </div>
+
+                <!-- Middle Layer: Panels -->
+                <div id="panel-l" class="portal-panel panel-left"></div>
+                <div id="panel-r" class="portal-panel panel-right"></div>
+
+                <!-- Accents: Glowing Dots -->
+                <div id="dot-amber"
+                    class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-[#E8956B] z-30 shadow-[0_0_10px_#E8956B] blur-[1px]">
+                </div>
+                <div id="dot-teal"
+                    class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-[#6B8E6F] z-30 shadow-[0_0_10px_#6B8E6F] blur-[1px]">
+                </div>
+
+                <!-- Front Layer: Wordmark -->
+                <div class="absolute inset-0 flex items-center justify-center z-40 pointer-events-none overflow-hidden">
+                    <h1 id="hero-title"
+                        class="font-syne font-extrabold text-[8vw] leading-none flex gap-[0.05em] tracking-[-0.02em]">
+                        <span id="title-l" class="wordmark-span">REPL</span><span id="title-r"
+                            class="wordmark-span">ATE</span>
+                    </h1>
+                </div>
+
+                <!-- Metadata -->
+                <div class="absolute top-24 left-12 z-50">
+                    <p class="text-[10.5px] uppercase tracking-label font-semibold text-[#9EA5A8]">Food Rescue</p>
+                </div>
+                <div class="absolute bottom-12 right-12 z-50 text-right">
+                    <p class="text-[10.5px] uppercase tracking-label font-semibold text-[#9EA5A8]">24/7 Active</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. STATEMENT FOLD -->
+        <section id="mission"
+            class="relative min-h-screen flex flex-col justify-center px-6 md:px-24 bg-[#F5F1E8] overflow-hidden">
+            <div class="max-w-7xl w-full">
+                <p class="reveal-element text-[10.5px] uppercase tracking-label font-semibold text-[#7A8A7E] mb-8">Our
+                    Mission</p>
+                <div class="relative">
+                    <h2
+                        class="reveal-element font-syne text-[clamp(24px,3.6vw,52px)] leading-[1.1] max-w-[22ch] tracking-tight">
+                        Sharing the harvest with our neighbors. We help hotels turn surplus into <span
+                            class="text-[#E8956B]">community nourishment</span>, one plate at a time.
+                    </h2>
+                    <span
+                        class="absolute -top-12 -left-12 font-syne text-[14rem] font-bold text-outline opacity-20 pointer-events-none">01</span>
+                </div>
+            </div>
+            <!-- Floating Decorative Image -->
+            <div id="floating-circle"
+                class="absolute -right-24 top-1/2 -translate-y-1/2 w-96 h-96 rounded-full overflow-hidden opacity-30 border border-white/5 grayscale pointer-events-none">
+                <img src="https://images.unsplash.com/photo-1488459711616-d39715ac8d3d?auto=format&fit=crop&q=80&w=800"
+                    class="w-full h-full object-cover" alt="Surplus food">
+            </div>
+        </section>
+
+        <!-- 4. RELEASES (INVENTORY DECK) -->
+        <section id="inventory" class="py-32 px-6 md:px-24 bg-[#EAE5D9]">
+            <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-24 items-center">
+                <div class="reveal-element">
+                    <h3 class="font-syne text-5xl mb-8 tracking-tight">Partner Meals</h3>
+                    <p class="text-[#9EA5A8] text-lg max-w-md mb-12 leading-relaxed">
+                        Real-time surplus logging from high-traffic venues. Available for immediate NGO collection.
+                    </p>
+                    <div class="flex gap-4">
+                        <button onclick="window.location.href='pages/ngo-dashboard.html'"
+                            class="px-8 py-3 bg-[#6B8E6F] text-[#F5F1E8] font-semibold text-[10.5px] uppercase tracking-label rounded-full cursor-pointer">Browse
+                            Map</button>
+                        <button onclick="window.location.href='login.html'"
+                            class="px-8 py-3 border border-[#6B8E6F]/20 text-[#6B8E6F] font-semibold text-[10.5px] uppercase tracking-label rounded-full hover:bg-[#6B8E6F]/5 transition-all cursor-pointer">NGO
+                            Login</button>
+                    </div>
+                </div>
+
+                <div class="relative flex flex-col items-center">
+                    <div id="card-deck" class="card-stack" tabindex="0">
+                        <!-- Cards are populated via JS for rotation logic -->
+                        <div class="deck-card z-30" style="transform: rotate(2deg) translate(5px, -5px);">
+                            <div>
+                                <div class="flex justify-between items-start">
+                                    <p class="text-[10.5px] uppercase tracking-label text-[#E8956B] mb-4">Ready for
+                                        Pickup</p>
+                                    <iconify-icon icon="lucide:croissant"
+                                        class="text-2xl text-[#6B8E6F]/40"></iconify-icon>
+                                </div>
+                                <h4 class="font-syne text-2xl mb-2">Grand Plaza Hotel</h4>
+                                <p class="text-[#7A8A7E]">Mixed Pastries & Salad Boxes</p>
+                            </div>
+                            <div class="border-t border-[#6B8E6F]/10 pt-4 flex justify-between items-end">
+                                <div>
+                                    <p class="text-[10px] uppercase text-[#7A8A7E]">Volume</p>
+                                    <p class="font-syne">45 Units</p>
+                                </div>
+                                <p class="text-[10px] uppercase text-[#7A8A7E]">ID: RP-0492</p>
+                            </div>
+                        </div>
+                        <div class="deck-card z-20" style="transform: rotate(-1deg) translate(-3px, 2px);">
+                            <div>
+                                <div class="flex justify-between items-start">
+                                    <p class="text-[10.5px] uppercase tracking-label text-[#E8956B] mb-4">Ready for
+                                        Pickup</p>
+                                    <iconify-icon icon="lucide:apple" class="text-2xl text-[#6B8E6F]/40"></iconify-icon>
+                                </div>
+                                <h4 class="font-syne text-2xl mb-2">The Marquee Kitchen</h4>
+                                <p class="text-[#7A8A7E]">Gourmet Sandwich Platters</p>
+                            </div>
+                            <div class="border-t border-[#6B8E6F]/10 pt-4 flex justify-between items-end">
+                                <div>
+                                    <p class="text-[10px] uppercase text-[#7A8A7E]">Volume</p>
+                                    <p class="font-syne">28 Units</p>
+                                </div>
+                                <p class="text-[10px] uppercase text-[#7A8A7E]">ID: RP-0488</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-12 w-full max-w-[440px]">
+                        <div class="h-[1px] bg-[#6B8E6F]/20 w-full relative">
+                            <div class="absolute top-0 left-0 h-[1px] bg-[#E8956B] w-1/3"></div>
+                        </div>
+                        <div class="flex justify-center gap-2 mt-4">
+                            <div class="w-1 h-1 rounded-full bg-[#E8956B]"></div>
+                            <div class="w-1 h-1 rounded-full bg-[#6B8E6F]/20"></div>
+                            <div class="w-1 h-1 rounded-full bg-[#6B8E6F]/20"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. ROSTER -->
+        <section id="roster" class="py-32 px-6 md:px-24 border-t border-[#6B8E6F]/10 bg-[#F5F1E8]">
+            <div class="max-w-7xl mx-auto">
+                <p class="text-[10.5px] uppercase tracking-label font-semibold text-[#7A8A7E] mb-12">Active Partners</p>
+
+                <div
+                    class="reveal-element border-b border-white/10 py-8 flex items-center justify-between group cursor-pointer hover:px-4 transition-all">
+                    <div class="flex items-baseline gap-6">
+                        <span class="text-[10.5px] uppercase tracking-label text-[#E8956B]">NGO</span>
+                        <h4 class="font-syne text-4xl group-hover:italic">Bread of Life</h4>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-syne text-2xl">1,240</p>
+                        <p class="text-[10px] uppercase tracking-label text-[#7A8A7E]">Meals Collected</p>
+                    </div>
+                </div>
+
+                <div
+                    class="reveal-element border-b border-white/10 py-8 flex items-center justify-between group cursor-pointer hover:px-4 transition-all">
+                    <div class="flex items-baseline gap-6">
+                        <span class="text-[10.5px] uppercase tracking-label text-[#E8956B]">NGO</span>
+                        <h4 class="font-syne text-4xl group-hover:italic">City Harvest Hub</h4>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-syne text-2xl">892</p>
+                        <p class="text-[10px] uppercase tracking-label text-[#7A8A7E]">Meals Collected</p>
+                    </div>
+                </div>
+
+                <div
+                    class="reveal-element border-b border-white/10 py-8 flex items-center justify-between group cursor-pointer hover:px-4 transition-all">
+                    <div class="flex items-baseline gap-6">
+                        <span class="text-[10.5px] uppercase tracking-label text-[#E8956B]">NGO</span>
+                        <h4 class="font-syne text-4xl group-hover:italic">Mercy Kitchens</h4>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-syne text-2xl">2,105</p>
+                        <p class="text-[10px] uppercase tracking-label text-[#7A8A7E]">Meals Collected</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. DATES TABLE -->
+        <section class="py-32 px-6 md:px-24 bg-[#F5F1E8]">
+            <div class="max-w-7xl mx-auto">
+                <table class="w-full">
+                    <thead class="border-b border-white/10">
+                        <tr class="text-[10.5px] uppercase tracking-label text-[#7A8A7E] text-left">
+                            <th class="pb-4 font-semibold">Project Milestone</th>
+                            <th class="pb-4 font-semibold">Region</th>
+                            <th class="pb-4 font-semibold">Volume</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-white/5">
+                        <tr class="group">
+                            <td class="py-8 font-syne text-2xl">Q4 Expansion</td>
+                            <td class="py-8 text-[#9EA5A8] uppercase tracking-label text-[12px]">London & Paris</td>
+                            <td class="py-8 text-right md:text-left text-[#3D3D3D] font-syne">50k Meals/Month</td>
+                        </tr>
+                        <tr class="group">
+                            <td class="py-8 font-syne text-2xl">Sustainability Summit</td>
+                            <td class="py-8 text-[#9EA5A8] uppercase tracking-label text-[12px]">Berlin Hub</td>
+                            <td class="py-8 text-right md:text-left text-[#3D3D3D] font-syne">Global Impact Award</td>
+                        </tr>
+                        <tr class="group">
+                            <td class="py-8 font-syne text-2xl">Retail Integration</td>
+                            <td class="py-8 text-[#9EA5A8] uppercase tracking-label text-[12px]">North America</td>
+                            <td class="py-8 text-right md:text-left text-[#3D3D3D] font-syne">120 Partners</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 7. CLOSE -->
+        <footer class="pt-48 pb-0 bg-[#F5F1E8] border-t border-[rgba(61,61,61,0.08)]">
+            <div class="px-6 md:px-24 mb-32 flex flex-col md:flex-row justify-between items-end gap-12">
+                <div class="max-w-xl">
+                    <h5 class="font-syne text-4xl mb-4">Join the Circle.</h5>
+                    <p class="text-[#7A8A7E] text-sm uppercase tracking-label">Eliminating nightly food waste at the
+                        source.</p>
+                </div>
+                <div class="flex gap-4">
+                    <button onclick="window.location.href='register.html'"
+                        class="px-10 py-4 bg-[#6B8E6F] text-[#F5F1E8] font-bold text-[12px] uppercase tracking-label rounded-full cursor-pointer">Become
+                        a Partner</button>
+                    <button onclick="window.location.href='login.html'"
+                        class="px-10 py-4 border border-white/10 text-[#3D3D3D] font-bold text-[12px] uppercase tracking-label rounded-full cursor-pointer">Login</button>
+                </div>
+            </div>
+
+            <div
+                class="px-6 md:px-24 py-8 border-t border-white/5 flex justify-between text-[#7A8A7E] text-[10px] uppercase tracking-widest">
+                <span>© 2024 REPLATE GLOBAL</span>
+                <span class="hidden md:block">Built for Impact</span>
+                <span>Terms & Privacy</span>
+            </div>
+
+            <!-- Cropped Wordmark -->
+            <div class="overflow-hidden translate-y-[25%]">
+                <h1
+                    class="font-syne font-extrabold text-[28vw] leading-none text-black/[0.04] tracking-tighter uppercase whitespace-nowrap">
+                    REPLATE
+                </h1>
+            </div>
+        </footer>
+
+    </div>
+
+    <script>
+        // 1. Portal Hero Scroll Logic
+        const heroSection = document.getElementById('hero-portal');
+        const panelL = document.getElementById('panel-l');
+        const panelR = document.getElementById('panel-r');
+        const titleL = document.getElementById('title-l');
+        const titleR = document.getElementById('title-r');
+        const heroTitle = document.getElementById('hero-title');
+        const heroImg = document.getElementById('hero-img');
+        const heroOverlay = document.getElementById('hero-overlay');
+        const dotAmber = document.getElementById('dot-amber');
+        const dotTeal = document.getElementById('dot-teal');
+        const floatCircle = document.getElementById('floating-circle');
+
+        window.addEventListener('scroll', () => {
+            const scrollY = window.scrollY;
+            const heroHeight = heroSection.offsetHeight;
+            const viewportHeight = window.innerHeight;
+            const progress = Math.min(Math.max(scrollY / (heroHeight - viewportHeight), 0), 1);
+
+            // Panels opening
+            panelL.style.transform = `translateX(-${progress * 105}%)`;
+            panelR.style.transform = `translateX(${progress * 105}%)`;
+
+            // Title scaling and separation
+            const scale = 1 + progress * 0.3;
+            const letterSpacing = -0.02 - (progress * 0.01);
+            heroTitle.style.transform = `scale(${scale})`;
+            heroTitle.style.letterSpacing = `${letterSpacing}em`;
+            titleL.style.transform = `translateX(-${progress * 40}%)`;
+            titleR.style.transform = `translateX(${progress * 40}%)`;
+
+            // Background Image scaling
+            const imgScale = 1.1 - progress * 0.1;
+            heroImg.style.transform = `scale(${imgScale})`;
+            heroImg.style.opacity = 0.7 + (progress * 0.3);
+
+            // Overlay & Dots
+            heroOverlay.style.opacity = progress * 0.15;
+            dotAmber.style.transform = `translate(${-50 + progress * 40}vw, ${-50 - progress * 40}vh)`;
+            dotTeal.style.transform = `translate(${-50 - progress * 40}vw, ${-50 + progress * 40}vh)`;
+
+            // Floating Circle Drift
+            if (floatCircle) {
+                const drift = (scrollY - heroHeight) * 0.1;
+                floatCircle.style.transform = `translateY(${-50 + drift}%) rotate(${drift * 0.2}deg)`;
+            }
+        });
+
+        // 2. Reveal Observer
+        const observerOptions = {
+            threshold: 0.2
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal-element').forEach(el => observer.observe(el));
+
+        // 3. Throwable Card Deck (Simplified Demo Logic)
+        const deck = document.getElementById('card-deck');
+        let startX = 0;
+        let currentX = 0;
+        let isDragging = false;
+
+        if (deck) {
+            const topCard = deck.children[0];
+
+            deck.addEventListener('pointerdown', (e) => {
+                isDragging = true;
+                startX = e.clientX;
+                topCard.style.transition = 'none';
+            });
+
+            window.addEventListener('pointermove', (e) => {
+                if (!isDragging) return;
+                currentX = e.clientX - startX;
+                const rot = currentX * 0.1;
+                const scale = 1 + Math.abs(currentX) * 0.0005;
+                topCard.style.transform = `translate(${currentX}px, 0px) rotate(${rot}deg) scale(${scale})`;
+            });
+
+            window.addEventListener('pointerup', () => {
+                if (!isDragging) return;
+                isDragging = false;
+                topCard.style.transition = 'transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1)';
+
+                if (Math.abs(currentX) > 100) {
+                    // Throw away
+                    const direction = currentX > 0 ? 1 : -1;
+                    topCard.style.transform = `translate(${direction * 600}px, -100px) rotate(${direction * 45}deg)`;
+                    setTimeout(() => {
+                        deck.appendChild(topCard);
+                        topCard.style.transition = 'none';
+                        topCard.style.transform = 'rotate(2deg) translate(5px, -5px)';
+                        setTimeout(() => topCard.style.transition = '', 50);
+                    }, 500);
+                } else {
+                    // Snap back
+                    topCard.style.transform = 'rotate(2deg) translate(5px, -5px)';
+                }
+                currentX = 0;
+            });
+
+            // Keyboard Accessibility
+            deck.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                    const direction = e.key === 'ArrowRight' ? 1 : -1;
+                    topCard.style.transition = 'transform 0.5s ease-in';
+                    topCard.style.transform = `translate(${direction * 600}px, -100px) rotate(${direction * 45}deg)`;
+                    setTimeout(() => {
+                        deck.appendChild(topCard);
+                        topCard.style.transform = 'rotate(2deg) translate(5px, -5px)';
+                    }, 500);
+                }
+            });
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js"></script>
+
+
+</body>
+
+</html>
